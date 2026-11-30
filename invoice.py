@@ -12,6 +12,14 @@ from trytond.transaction import Transaction
 class Invoice(metaclass=PoolMeta):
     __name__ = 'account.invoice'
 
+    next_maturity_date = fields.Function(fields.Date("Maturity Date"),
+        'get_next_maturity_date')
+
+    def get_next_maturity_date(self, name):
+        return min((line.maturity_date for line in self.lines_to_pay
+                if not line.reconciliation and line.maturity_date),
+            default=None)
+
     def _get_move_line(self, date, amount):
         line = super()._get_move_line(date, amount)
         number = self.reference or self.number if self.type == 'in' else self.number
