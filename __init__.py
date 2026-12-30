@@ -12,6 +12,7 @@ from . import party
 def register():
     Pool.register(
         account.Period,
+        account.TaxRuleLineTemplate,
         configuration.Configuration,
         currency.Currency,
         move.Move,

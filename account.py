@@ -18,3 +18,15 @@ class Period(metaclass=PoolMeta):
             ('code',) + tuple(clause[1:]),
             (cls._rec_name,) + tuple(clause[1:]),
             ]
+
+
+class TaxRuleLineTemplate(metaclass=PoolMeta):
+    __name__ = 'account.tax.rule.line.template'
+
+    def _get_tax_rule_line_value(self, rule_line=None):
+        value = super()._get_tax_rule_line_value(rule_line=rule_line)
+        for name in ['from_organization', 'to_organization']:
+            organization = getattr(self, name)
+            if not rule_line or getattr(rule_line, name) != organization:
+                value[name] = organization.id if organization else None
+        return value
